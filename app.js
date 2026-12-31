@@ -6,7 +6,8 @@ const db = supabaseUrl && supabaseKey && googleClientId ? supabase.createClient(
 const NOTE = $("note").textContent;
 let games = [];
 
-const status = g => g.hint ?? (g.play ? "Тоглох" : "Удахгүй");
+const phone = matchMedia("(pointer: coarse)").matches;  // Тоглоомууд компьютерт зориулагдсан, утсаар review уншина.
+const status = g => g.hint ?? (!g.play ? "Удахгүй" : phone ? "Компьютероор тоглоно" : "Тоглох");
 
 function show(view) { document.body.dataset.view = view; $("me").hidden = view !== "home"; if (view !== "home") clearReviews(); layout(); }
 
@@ -56,7 +57,7 @@ function cell(g) {
 }
 
 function open(g) {
-  const card = $("card"), canPlay = Boolean(g.play) && document.body.dataset.view === "home";
+  const card = $("card"), home = document.body.dataset.view === "home", canPlay = Boolean(g.play) && home && !phone;
   card.classList.toggle("secret", Boolean(g.secret));
   card.style.setProperty("--art", g.art ? `url("${g.art}")` : "none");
   $("card-img").src = `books/${g.cover}.webp`;
@@ -67,7 +68,7 @@ function open(g) {
   $("card-play").hidden = !canPlay; $("card-soon").hidden = canPlay;
   if (canPlay) $("card-play").href = g.play;
   $("card-write").hidden = !canWrite(g); $("card-write").onclick = () => { card.close(); compose(g); };
-  $("card-soon").textContent = g.play ? "Тоглохын тулд нэвтрээрэй" : g.soon;
+  $("card-soon").textContent = !g.play ? g.soon : phone ? "Энэ тоглоомыг компьютероор ороод тоглоорой." : "Тоглохын тулд нэвтрээрэй";
   [...card.querySelectorAll(".tale > *:not(div), #card-lines p")].filter(el => !el.hidden).forEach((el, i) => el.style.setProperty("--i", i));
   card.showModal();
 }

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сүүлчийн шөнө</title>
+<meta name="description" content="03:40 хүртэл гараарай.">
+<meta name="theme-color" content="#0b0d14">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@600&family=Golos+Text:wght@400;600&display=swap">
+<style>
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#08090d;color:#f4efe0;font:18px/1.5 'Golos Text',Arial,sans-serif}
+#game{position:fixed;inset:0;display:block;outline:0;touch-action:none}
+#door{position:fixed;inset:0;box-sizing:border-box;display:flex;flex-direction:column;padding:max(48px,13.5vh) max(24px,7.5vw) 0;background:#08090d;transition:opacity .8s}
+.in #door{opacity:0;pointer-events:none}
+#city{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#door::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#08090de0,#08090d80 60%,#08090d59)}
+#door>*:not(#city){position:relative;z-index:1}
+h1{margin:0;font:600 clamp(34px,5.3vw,96px)/1.12 'Open Sans',Arial,sans-serif;color:#d6b57c;text-transform:uppercase;text-wrap:balance}
+#say{max-width:30em;margin:14px 0 0;min-height:1.5em}
+.act{min-height:64px;margin-top:30px;display:flex;align-items:center}
+#enter,#back{min-width:220px;min-height:60px;padding:0 34px;box-sizing:border-box;border:0;border-radius:30px;background:#ffd400;color:#14120a;font:600 20px 'Golos Text',Arial,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+#enter:hover,#back:hover{background:#ffe04d}
+:focus-visible{outline:3px solid #fff;outline-offset:4px}
+#bar{width:min(420px,80vw);height:4px;border-radius:2px;background:#ffffff33;overflow:hidden}
+#bar i{display:block;height:100%;background:#ffd400;transform:scaleX(0);transform-origin:0 0}
+.foot{position:absolute!important;left:max(24px,7.5vw);right:24px;bottom:22px;display:flex;flex-wrap:wrap;gap:0 26px;font-size:15px}
+.foot a{color:#d9d3c2;line-height:44px;text-underline-offset:4px}
+@media(prefers-reduced-motion:reduce){#door{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="0">Энэ browser тоглоомыг ажиллуулж чадахгүй байна.</canvas>
+<div id="door">
+  <img id="city" alt="" src="data:image/webp;base64,UklGRsoBAABXRUJQVlA4IL4BAAAQCQCdASo4ACAAPt1eok0opSKiMBv6ARAbiWUAwZbyddUkKDjiDmczq5EkF/JXt18I6d3KGUsYFfRQD8+RPEzB5R3G8qi8KOYdKa9T5+va40AA/rsJyIqOVLJJXUMeeffTX+pQWcAnbfqKuY0cXhdzJuA9gRHDuY6Ucy/qQWZ4OiJgBAJYkpUit4SiWzmokyHTpbNCrdpB9Uw9XEvsDYpaUXCpJgwxa3q96tNX5oFlLbVBorv6DZrenfTUzvrtV8LYE6ClCGdkJk/AAiKHRCHDqnaRRNCopYK1Y97+6051vWflTqVPk+rFwlO6b5Bgt9unCYMtQwwiS9aAX+QPkvuFMQ3K1XQAtl3BrZPxPn9hvabqyb9PVNVxFgeCCIq1ac7Q74pNCTCgJ3xH33F0ummgeMYDO5anmUdTbu0179X8+pgPfu/DMKk8sgEtXoyzMGNwobroBWlO0IPVOhzQtI8j2WzEOlzO3akpC/ClrwhWn/i9YFZskYn9H9iiN6vix+XnvliyRoI69VDWeCOWTgSDYd2dFTSN+mb2xOl12b75c2yLX43ijXfol9ljl0kiT3G7ZK5ttJsW8mHyU6AAAA==">
+  <h1>Сүүлчийн шөнө</h1>
+  <p id="say">03:40 хүртэл гараарай. Явц чинь энэ browser дээр хадгалагдана.</p>
+  <div class="act">
+    <div id="bar" role="progressbar" aria-label="Ачаалж байна"><i></i></div>
+    <button id="enter" type="button" hidden>Орох</button>
+    <a id="back" href="../../" hidden>Тавиур руу буцах</a>
+  </div>
+  <div class="foot"><a href="../../">Fas Games</a><a href="credits.html">Дууны эзэд ба лиценз</a></div>
+</div>
+<noscript>Энэ тоглоомд JavaScript хэрэгтэй.</noscript>
+<script>const BUILD={"login":"sb-mfqbfbmyejatlwuuokla-auth-token","engine":"engine-32d4cb40d7.js","wasm":"engine-1bbb327616.wasm.gz","pack":"game-0e36e9300c.pck.gz","sounds":"sounds-b488033cdc.pck","songs":{"alone":"song-alone-dc6c29feed.ogg","dark":"song-dark-581a7f96f3.ogg","morning":"song-morning-f2b4c7b7c3.ogg","night":"song-night-67f62363e6.ogg","sleep":"song-sleep-8418b8640c.ogg","snow":"song-snow-462c884ace.ogg","title":"song-title-539dd88c1b.ogg","truth":"song-truth-e300270082.ogg"},"city":"67be929f6acf.webp","first":["67be929f6acf.webp","eecd76d93a4f.webp","a8837fb95110.webp","b252f5e60624.webp","95156861bf4c.webp","6d905625358e.webp"],"art":["d8ec6f72035f.webp","2e4816646f38.webp","6bb683e0be2f.webp","daff21f7e26a.webp","208ec5602a85.webp","07fc8deabbdc.webp","29537b083622.webp","e5e245c7a2b7.webp","40e8c01b0c06.webp","eecd76d93a4f.webp","a8837fb95110.webp","b252f5e60624.webp","95156861bf4c.webp","6d905625358e.webp","a23fb7b451fe.webp","e61592653ae9.webp","6fb894a43118.webp","4bf2ffe77f07.webp","6af81835a0d3.webp","969d1f99f641.webp","7f14a2d185dd.webp","c40e2bb0aa26.webp","4d3cc3c1b432.webp","9e01fb87abe7.webp","d80c2f360617.webp","60281789568e.webp","b0920e33edbe.webp","5e6c7dbe1d4b.webp","2c9aac0274a1.webp","0b25179acc91.webp","c94e7713c0cf.webp","7d5232603865.webp","affc5854d0a6.webp","fa735240d5a5.webp","fe25b29c7b80.webp","876cc8f187f8.webp","d73eddc714ea.webp","528d2f5ee275.webp","0fcd7f7870ee.webp","a8d22cf8cadc.webp","bcfcfbed80e5.webp","73b7a404edbb.webp","daa00d618e04.webp","7bc1e58e9831.webp","1f8961fe427c.webp","804cef278b5e.webp","e7403ce740cc.webp","d17c6a12ccb1.webp","bc1e36afd3aa.webp","9db6f1fc5a03.webp","0e88cff3d06c.webp","d6a74e17f54a.webp","3bbf530e9b45.webp","c61fed453045.webp","417b9c4778ba.webp","3b50c7d34742.webp","4f0ae0d51a8c.webp","dd730630787b.webp","1c00b2fcb68f.webp","61f65518a7c0.webp","cffc9608ee89.webp","51e6f03e86e3.webp","4ed2634e7244.webp","6cdfbe0322d9.webp","76ca5a754412.webp","d7cb39ac9799.webp","7cae5260d5be.webp","2327719c9f8d.webp","cbb197d7960c.webp","7faff89daac1.webp","b0661df195de.webp","82087bf1973c.webp","e8693017ee9f.webp","563b64fa2ff6.webp","57c297183e90.webp","013ec34b3e46.webp","b975f3e80714.webp","955c0a3fb180.webp","599b118866d2.webp","61aa6b331004.webp","8ea59475fffd.webp","62d766834c1d.webp","f11054bbfaad.webp","38fe79b06b91.webp","3a073e0fdb73.webp","87f5580005f0.webp","071ed0f390cd.webp","2824fab77d09.webp","a577f6774858.webp","8502fefbc8ac.webp","243ebd80f088.webp","7aa8b9a5c96e.webp","42625193af54.webp","b93ffbe2f932.webp","5d0ca1902e58.webp","958dc010e417.webp","ebdbbefc4b87.webp","9534a9f88369.webp","d55703f74bd7.webp","b50e29649242.webp","cef73e984372.webp","c59650df2536.webp","989848055ef4.webp","056ac904da47.webp","20eb8994289f.webp","876ae9d4f051.webp","3620ddd236cb.webp","400c8170a63a.webp","2bd5cd83d38d.webp","2321db3c03e4.webp","a744137c598e.webp","db08478d7de2.webp","eebb10962d6f.webp","d679d30da627.webp","f942b20f833c.webp","1e30f66da469.webp","ed8dc92be2a7.webp","fb9db025006b.webp","6287b2b18c93.webp","f7060b6d7124.webp","c5dc03bf0cf2.webp","29ef1fd1811f.webp","c1caf1cbe9f5.webp","0903efe2c6fb.webp","4c00f3b3cf0f.webp","beaedba0cfa1.webp","69b9ff4bc932.webp","f430f87eee34.webp","6a032d940575.webp","f9a071e21e66.webp","480cf7d25f26.webp","38aa03ee7922.webp","8cc444273539.webp","ccf837bcbef6.webp","67b4138dcae8.webp","bae0cebbc5a5.webp","57e07c9bac65.webp","d1b2fc101ed3.webp","8437fa5ec176.webp","4b059668fb1e.webp","db6435c47f73.webp","b8e4e353c517.webp","ea74f6be201d.webp","1e048d69bf16.webp","8a2a639a36d4.webp","080aa5736fe5.webp","a6a850beabdf.webp","6575d730d3b4.webp","dbefea51a1bd.webp","0263e7336c9e.webp","8d20693bf2a8.webp","be7b3c9de2e3.webp","f9a859766be6.webp","589d7e6eb7e3.webp","a995173b024c.webp","9f15d2769323.webp","639853549eca.webp","02938eb35642.webp","15d386143d53.webp","5cb03b9050a5.webp","f5ccdcc9378e.webp","7ad116ab218a.webp","07ef0e738523.webp","0c379452a9f3.webp","be73bbd30166.webp","1b768499ef4a.webp","63b4ec781d8e.webp","8e52290ff2bc.webp","f45f98b1f56a.webp","8665f0eba3dd.webp","0877a37a5ea9.webp","b7fc5047685d.webp","0fca8818a7e6.webp","aaddc29d8547.webp","33522f1b8a9b.webp","0cbb581846ee.webp","3ac57510ac2e.webp","8b60de1d0224.webp","57a756f2bb02.webp","6d61cd2f295a.webp","6709acd0025e.webp","948ef3d84f4d.webp","5a4f9fd914c5.webp","03506b080f48.webp","4802b97d3cff.webp","4dc91f9eb4f0.webp","dde63d60a37c.webp","3e873cbbf62f.webp","0e1052dd729b.webp","051cbb8072dd.webp","2dea728b0f71.webp","8305e7135c85.webp","3f8720d3f38e.webp","636799cafec4.webp","7188e73dc3bf.webp","78dc1c21d4fb.webp","336e5c7643a1.webp","59239a6aefa9.webp","b2eecf5b2c0f.webp","fb62e41a14a3.webp","9c29483bca22.webp","67be929f6acf.webp","e6b7b0d3121a.webp","e5d378ce71b3.webp","5ba0b3728da5.webp","c0e3c3e00158.webp","bf2b8dac7dc8.webp","8c7692ea8218.webp","28ed0a4ff649.webp","0824acf84c9c.webp","3842d78d8ed9.webp","713f2509664b.webp","8defcebcd723.webp","f1244bb34724.webp","8ecda2427d40.webp","6a05630044d2.webp","9a7c9829d604.webp","0b807e8ca748.webp","f5107e4cb98a.webp","171bc340ce8c.webp","33958c15fbaa.webp","0be434026619.webp","73033d4a1525.webp","a4a3efc91ea4.webp","6ff22a84ba03.webp","587eba57bbe8.webp","ff53e31a5ac2.webp","4b2927762465.webp","2c3f4738f7e2.webp","fc60ae2999bf.webp","31778887e558.webp","e9659d3bec73.webp","3eb3c894a55b.webp","2f969b30f5e6.webp"],"start":7004145};</script>
+<script>
+/* Зургийг нэг нэгээр нь татаж, тоглоом (scripts/web_art.gd) асуухад өгнө. Нэр бүр нь агуулгынхаа hash. */
+const held = new Map(), going = new Map(), asked = new Map(), queue = [...BUILD.art];
+const pause = ms => new Promise(r => setTimeout(r, ms));
+const box = self.caches ? caches.open('suulchiin-shunu').catch(() => null) : Promise.resolve(null);
+
+/* Нэг файл: browser-ийн санд байвал тэндээс, үгүй бол сүлжээнээс. Холболт тасарвал дахин оролдоно. */
+async function bring(url, got = () => {}) {
+  const shelf = await box;
+  const old = shelf && await shelf.match(url).catch(() => null);
+  if (old) { const b = await old.arrayBuffer(); got(b.byteLength); return b; }
+  for (let i = 0; ; i++) {
+    let sum = 0;
+    try {
+      const answer = await fetch(url);
+      if (!answer.ok) throw new Error(answer.status + ' ' + url);
+      const parts = [], reader = answer.body.getReader();
+      for (let r; !(r = await reader.read()).done;) { parts.push(r.value); sum += r.value.length; got(r.value.length); }
+      const whole = await new Blob(parts).arrayBuffer();
+      if (shelf) shelf.put(url, new Response(whole)).catch(() => {});
+      return whole;
+    } catch (e) {
+      got(-sum);
+      if (/^404/.test(e.message)) throw e;
+      await pause(Math.min(1000 * 2 ** i, 15000));
+    }
+  }
+}
+function picture(file) {
+  if (!going.has(file)) going.set(file, bring('art/' + file).then(b => {
+    held.set(file, b);
+    for (const call of asked.get(file) || []) call(file);
+    asked.delete(file);
+  }));
+  return going.get(file);
+}
+async function rest() { for (let f; (f = queue.shift());) if (!going.has(f)) await picture(f).catch(() => {}); }
+async function tidy() {
+  const shelf = await box, now = new Set([...BUILD.art.map(f => 'art/' + f), ...Object.values(BUILD.songs), BUILD.sounds, BUILD.wasm, BUILD.pack].map(f => new URL(f, location).href));
+  if (shelf) for (const r of await shelf.keys()) if (!now.has(r.url)) shelf.delete(r);
+}
+
+/* Дуу: бүх чимээ нэг limiter-ээр гарна, хөгжмийг browser өөрөө задалж тоглуулна. */
+let sound = null;
+const Real = self.AudioContext || self.webkitAudioContext;
+if (Real) self.AudioContext = class extends Real {
+  constructor(o) {
+    super(o);
+    const limit = this.createDynamicsCompressor(), out = this.createGain();
+    limit.threshold.value = -3; limit.knee.value = 0; limit.ratio.value = 20; limit.attack.value = .001; limit.release.value = .12;
+    out.gain.value = .84;  // Compressor өөрөө нэмдэг чангаруулалтыг буцаана.
+    limit.connect(out).connect(super.destination);
+    this.limit = limit; this.out = out; sound = this;
+  }
+  get destination() { return this.limit || super.destination; }
+};
+const slots = [], pieces = new Map();
+const slot = n => slots[n] ??= { gain: Object.assign(sound.createGain(), {}), level: 0, held: false };
+function piece(id) {
+  if (!pieces.has(id)) {
+    pieces.set(id, bring(BUILD.songs[id]).then(async b => { try { return { sound: await sound.decodeAudioData(b.slice(0)) }; } catch { return { raw: b }; } }));
+    if (pieces.size > 3) pieces.delete(pieces.keys().next().value);
+  }
+  return pieces.get(id);
+}
+function begin(s, at) {
+  s.node = sound.createBufferSource(); s.node.buffer = s.piece; s.node.loop = s.loop;
+  s.node.connect(s.gain).connect(sound.destination);
+  s.node.start(0, at); s.from = sound.currentTime - at;
+}
+function cease(s) { if (s.node) { s.node.stop(); s.node.disconnect(); s.node = null; } }
+
+let calls = {};
+self.artStore = {
+  take: file => held.get(file) || null,
+  want(file, call) { if (!asked.has(file)) asked.set(file, []); asked.get(file).push(call); picture(file); },
+  soon(file) { const i = queue.indexOf(file); if (i > 0) { queue.splice(i, 1); queue.unshift(file); } },
+  listen(heard, shown, failed) { calls = { heard, shown, failed }; go.sounds?.(); },
+  level(n, to) { slot(n).gain.gain.setTargetAtTime(to, sound.currentTime, .015); },
+  async song(n, id, loop) {
+    const s = slot(n); s.id = id; s.loop = loop;
+    const p = await piece(id);
+    if (s.id !== id) return;
+    if (p.raw) return calls.failed(n, p.raw);
+    cease(s); s.piece = p.sound;
+    if (s.held) s.at = 0; else begin(s, 0);
+  },
+  silence(n) { const s = slot(n); s.id = ''; cease(s); s.at = undefined; },
+  hold(n, on) {
+    const s = slot(n);
+    if (on === s.held) return;
+    s.held = on;
+    if (on && s.node) { const t = sound.currentTime - s.from; s.at = s.loop ? t % s.piece.duration : t; cease(s); }
+    else if (!on && s.at !== undefined && s.id) { if (s.at < s.piece.duration) begin(s, s.at); s.at = undefined; }
+  },
+};
+
+/* Tab далд ороход тоглоомын цаг ч, дуу ч зогсоно. */
+const clock = performance.now.bind(performance);
+let lost = 0, left = 0;
+performance.now = () => (left || clock()) - lost;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { left = clock(); sound?.suspend(); }
+  else if (left) { lost += clock() - left; left = 0; if (go.on) sound?.resume(); }
+});
+document.addEventListener('fullscreenchange', () => {
+  const on = !!document.fullscreenElement;
+  if (on) navigator.keyboard?.lock?.(['Escape']).catch(() => {});
+  if (go.on) calls.shown?.(on);
+});
+
+const $ = id => document.getElementById(id), go = { on: false };
+const site = '../../';
+const say = (text, button) => { $('say').textContent = text; $('enter').hidden = true; $('bar').hidden = true; $('back').hidden = !button; };
+const phone = matchMedia('(pointer: coarse)').matches;
+
+if (phone) { say('Энэ тоглоомыг компьютероор тоглоно. Утсаараа бусдын review-г уншаарай.', true); $('city').src = '../../books/city-art.webp'; }
+else if (!localStorage.getItem(BUILD.login) && location.hostname.endsWith('.github.io')) location.replace(site);
+else run().catch(e => { console.error(e); say('Ачаалж чадсангүй. Хуудсаа дахин ачаалаад үзээрэй.', true); });
+
+async function run() {
+  await new Promise((ok, no) => document.head.append(Object.assign(document.createElement('script'), { src: BUILD.engine, onload: ok, onerror: no })));
+  const missing = Engine.getMissingFeatures({ threads: false });
+  if (missing.length) return say('Энэ browser тоглоомыг ажиллуулж чадахгүй байна. Chrome, Edge эсвэл Firefox-ын шинэ хувилбараар нээгээрэй.', true);
+  let sum = 0;
+  const got = n => { sum += n; $('bar').firstElementChild.style.transform = `scaleX(${Math.min(sum / BUILD.start, 1)})`; };
+  const first = Promise.all(BUILD.first.map(f => bring('art/' + f, got).then(b => { held.set(f, b); going.set(f, Promise.resolve()); })));
+  first.then(() => { $('city').src = URL.createObjectURL(new Blob([held.get(BUILD.city)], { type: 'image/webp' })); });
+  // Сервер өөрөө задалчихсан байж болох тул эхлээд gzip мөн эсэхийг нь харна.
+  const unpack = (b, o) => new Response(new Uint8Array(b, 0, 2).join() === '31,139' ? new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip')) : b, o);
+  const wasm = bring(BUILD.wasm, got), pack = bring(BUILD.pack, got), own = self.fetch;
+  self.fetch = (url, o) => String(url).endsWith('engine.wasm')
+    ? wasm.then(b => unpack(b, { headers: { 'content-type': 'application/wasm' } })) : own(url, o);
+
+  const canvas = $('game');
+  const engine = new Engine({ canvas, executable: 'engine', args: ['--main-pack', 'game.pck'], canvasResizePolicy: 2, focusCanvas: false, fileSizes: {}, onExit: () => location.replace(site) });
+  await Promise.all([engine.init('engine'), first, pack.then(b => unpack(b).arrayBuffer()).then(b => engine.preloadFile(b, 'game.pck'))]);
+  self.fetch = own;
+  go.sounds = () => bring(BUILD.sounds).then(b => { engine.copyToFS('/tmp/sounds.pck', b); calls.heard('/tmp/sounds.pck'); });
+  await engine.start({});
+  sound?.suspend();
+  $('bar').hidden = true; $('enter').hidden = false; $('enter').focus();
+  $('enter').onclick = () => {
+    go.on = true; sound?.resume(); document.body.classList.add('in'); canvas.focus();
+    navigator.storage?.persist?.();
+    setTimeout(() => $('door').remove(), 900);
+  };
+  piece('title').then(() => { for (let i = 0; i < 4; i++) rest(); tidy(); });
+}
+
+</script>
+</body>
+</html>
