@@ -3,5 +3,5 @@
 window.SITE = {
   supabaseUrl: "https://mfqbfbmyejatlwuuokla.supabase.co",
   supabaseKey: "sb_publishable_ROiaEcIZkLInVej02ZjmKA_2F745y4K",
-  googleClientId: "",
+  googleClientId: "414627222781-hl82dqfnvmada5qr73lp84vcqoeiro64.apps.googleusercontent.com",
 };
