@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
-const { supabaseUrl, supabaseKey } = window.SITE;
-const db = supabaseUrl && supabaseKey ? supabase.createClient(supabaseUrl, supabaseKey) : null;
+const { supabaseUrl, supabaseKey, googleClientId } = window.SITE;
+const db = supabaseUrl && supabaseKey && googleClientId ? supabase.createClient(supabaseUrl, supabaseKey) : null;
 const NOTE = $("note").textContent;
 let games = [];
 
@@ -79,33 +79,58 @@ function enter(user) {
   show("home");
 }
 
-$("google").onclick = async () => {
-  if (!db) return note("Google нэвтрэлт хараахан холбогдоогүй байна.", { label: "Түр зочноор орж үзэх", run: () => enter() });
-  $("google").disabled = true;
-  const { error } = await db.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
-  if (error) { $("google").disabled = false; note("Нэвтэрч чадсангүй. Дахин оролдоно уу."); }
-};
+const hex = bytes => [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join("");
+
+// Google өөрийн товчоо зурж, ID token буцаана. Nonce нь token-ыг өөр газар дахин ашиглахаас хамгаална.
+let button;
+async function googleButton() {
+  const nonce = hex(crypto.getRandomValues(new Uint8Array(16)));
+  const hashed = hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(nonce)));
+  await new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = "https://accounts.google.com/gsi/client"; s.onload = ok; s.onerror = fail;
+    document.head.append(s);
+  });
+  google.accounts.id.initialize({
+    client_id: googleClientId, nonce: hashed,
+    callback: async ({ credential }) => {
+      note("Нэвтэрч байна…");
+      const { data, error } = await db.auth.signInWithIdToken({ provider: "google", token: credential, nonce });
+      if (error) return note("Нэвтэрч чадсангүй. Дахин оролдоно уу.");
+      await admit(data.session);
+    },
+  });
+  google.accounts.id.renderButton($("gbtn"), { size: "large", shape: "pill", text: "signin_with", locale: "mn", width: 280 });
+}
+
+function login() {
+  show("login"); note(NOTE);
+  if (!db) return;
+  $("google").hidden = true; $("gbtn").hidden = false;
+  if (/FBAN|FBAV|FB_IAB|Instagram/.test(navigator.userAgent)) return note("Messenger, Instagram дотор Google нэвтрэлт ажиллахгүй. Энэ хуудсыг Safari эсвэл Chrome дээр нээгээрэй.");
+  button ??= googleButton().catch(() => { button = null; note("Google-ийн товч ачаалагдсангүй. Ad blocker-оо унтраагаад хуудсаа дахин ачаална уу."); });
+}
+
+async function admit(session) {
+  const { data: allowed, error } = await db.rpc("can_play");
+  if (allowed) return enter(session.user);
+  login();
+  if (error) return note("Сервертэй холбогдож чадсангүй. Түр хүлээгээд хуудсаа дахин ачаална уу.");
+  await db.auth.signOut({ scope: "local" });
+  note(`${session.user.email} зөвшөөрсөн жагсаалтад алга. Fas-аас нэмүүлээрэй.`);
+}
+
+$("google").onclick = () => note("Google нэвтрэлт хараахан холбогдоогүй байна.", { label: "Түр зочноор орж үзэх", run: () => enter() });
 
 $("out").onclick = async () => {
   if (db) await db.auth.signOut({ scope: "local" });
-  $("google").disabled = false; note(NOTE); show("login");
+  login();
 };
 
 async function start() {
   games = await (await fetch("games.json")).json();
-  if (!db) return show("login");
-  const { data: { session } } = await db.auth.getSession();
-  if (!session) {
-    show("login");
-    if (/[?#&]error/.test(location.href)) note("Нэвтэрч чадсангүй. Дахин оролдоно уу.");
-    return;
-  }
-  const { data: allowed, error } = await db.rpc("can_play");
-  if (allowed) return enter(session.user);
-  show("login");
-  if (error) return note("Сервертэй холбогдож чадсангүй. Түр хүлээгээд хуудсаа дахин ачаална уу.");
-  await db.auth.signOut({ scope: "local" });
-  note(`${session.user.email} зөвшөөрсөн жагсаалтад алга. Fas-аас нэмүүлээрэй.`);
+  const session = db && (await db.auth.getSession()).data.session;
+  if (session) await admit(session); else login();
 }
 
 addEventListener("resize", layout);

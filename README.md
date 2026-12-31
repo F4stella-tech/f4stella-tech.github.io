@@ -6,21 +6,17 @@ HTML, CSS, JS-ээр хийсэн энгийн сайт. Build хийх алха
 |---|---|
 | `games.json` | Тавиур дээрх номнуудын жагсаалт |
 | `books/` | Ном, сүүдэр, тавиурын 3D зураг |
-| `config.js` | Supabase-ийн хаяг ба publishable key |
+| `config.js` | Supabase-ийн хаяг, publishable key, Google Client ID |
 | `supabase/schema.sql` | Зөвшөөрсөн тоглогчид ба save-ийн table |
 
 ## Компьютер дээрээ үзэх
 `python3 -m http.server` ажиллуулаад http://localhost:8000 нээнэ.
 
 ## Google нэвтрэлт холбох
-1. [Supabase](https://supabase.com/dashboard) дээр шинэ project нээнэ.
-2. SQL Editor дотор `supabase/schema.sql`-ийг нэг удаа ажиллуулна.
-3. Google Auth Platform > Clients дотор **Web application** төрлийн client нээнэ.
-   - Authorized JavaScript origins: `https://f4stella-tech.github.io`
-   - Authorized redirect URIs: Supabase-ийн Google provider хуудсанд бичсэн callback URL
-4. Supabase > Authentication > Providers > Google дотор Client ID, Client Secret-ээ хийнэ.
-5. Supabase > Authentication > URL Configuration дотор Site URL болон Redirect URL-д `https://f4stella-tech.github.io/` гэж бичнэ.
-6. Project URL болон **publishable** key-гээ `config.js`-д хийнэ. Secret key, Client Secret-ийг repository-д хэзээ ч бүү хий.
+1. [Supabase](https://supabase.com/dashboard) дээр шинэ project нээж, SQL Editor дотор `supabase/schema.sql`-ийг нэг удаа ажиллуулна.
+2. [Google Auth Platform > Clients](https://console.cloud.google.com/auth/clients/create) дотор **Web application** төрлийн client нээж, Authorized JavaScript origins-д `https://f4stella-tech.github.io` гэж нэмнэ. Redirect URI, Client Secret хэрэггүй.
+3. Supabase > Authentication > Providers > Google-ийг асааж, **Client IDs** талбарт Client ID-аа хийнэ.
+4. `config.js`-д Project URL, **publishable** key, Google Client ID гурвыг хийнэ. Supabase-ийн secret key-г repository-д хэзээ ч бүү хий.
 
 `allowed_players` table хоосон үед Google account-тай хэн ч нэвтэрнэ. Email нэмбэл зөвхөн тэр хүмүүс нэвтэрнэ.
 
