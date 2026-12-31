@@ -8,6 +8,8 @@ HTML, CSS, JS-ээр хийсэн энгийн сайт. Build хийх алха
 | `books/` | Ном, сүүдэр, тавиурын 3D зураг |
 | `config.js` | Supabase-ийн хаяг, publishable key, Google Client ID |
 | `supabase/schema.sql` | Зөвшөөрсөн тоглогчид ба save-ийн table |
+| `supabase/reviews.sql` | Review-ийн table, эрх |
+| `reviews.js` | Review-үүд, бичих цонх, scroll хөдөлгөөн |
 
 ## Компьютер дээрээ үзэх
 `python3 -m http.server` ажиллуулаад http://localhost:8000 нээнэ.
@@ -19,6 +21,13 @@ HTML, CSS, JS-ээр хийсэн энгийн сайт. Build хийх алха
 4. `config.js`-д Project URL, **publishable** key, Google Client ID гурвыг хийнэ. Supabase-ийн secret key-г repository-д хэзээ ч бүү хий.
 
 `allowed_players` table хоосон үед Google account-тай хэн ч нэвтэрнэ. Email нэмбэл зөвхөн тэр хүмүүс нэвтэрнэ.
+
+## Review
+`supabase/reviews.sql`-ийг `schema.sql`-ийн дараа нэг удаа ажиллуулж, `site_owner` table-д эзний email-ийг SQL Editor дотор нэмнэ (энэ repository-д email бүү бич).
+
+- Нэвтэрсэн хүн `play`-тэй тоглоом бүрт нэг л review бичнэ. Үүнийг database өөрөө хамгаална.
+- Эзэн нь `play`-гүй тоглоомд ч туршиж бичиж, review устгаж чадна.
+- `sample_reviews` дотор байгаа жишээ зөвхөн эзэнд харагдана.
 
 ## Тоглоом нэмэх
 Web build-ийг `games/<id>/` хавтсанд хийгээд `games.json`-ийн мөрөнд `"play": "games/<id>/"` гэж нэмнэ. Шинэ номын зураг `books/<cover>.webp`, `books/<cover>-shadow.webp` хоёр файл байна. 

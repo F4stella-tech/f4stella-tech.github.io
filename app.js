@@ -1,3 +1,5 @@
+import { loadReviews, clearReviews, compose, canWrite, measure } from "./reviews.js";
+
 const $ = id => document.getElementById(id);
 const { supabaseUrl, supabaseKey, googleClientId } = window.SITE;
 const db = supabaseUrl && supabaseKey && googleClientId ? supabase.createClient(supabaseUrl, supabaseKey) : null;
@@ -6,7 +8,7 @@ let games = [];
 
 const status = g => g.hint ?? (g.play ? "Тоглох" : "Удахгүй");
 
-function show(view) { document.body.dataset.view = view; $("me").hidden = view !== "home"; layout(); }
+function show(view) { document.body.dataset.view = view; $("me").hidden = view !== "home"; if (view !== "home") clearReviews(); layout(); }
 
 function note(text, action) {
   $("note").textContent = text;
@@ -24,6 +26,7 @@ function layout() {
   const u = Math.min((w - 12) / (cols * cw), byHeight, 190);
   $("shelf").style.setProperty("--u", u + "px");
   $("shelf").style.setProperty("--cw", cw);
+  requestAnimationFrame(measure);
   if ($("shelf").dataset.cols === String(cols) && $("shelf").children.length) return;
   $("shelf").dataset.cols = cols;
   $("shelf").replaceChildren();
@@ -63,6 +66,7 @@ function open(g) {
   $("card-lines").replaceChildren(...g.lines.map(t => { const p = document.createElement("p"); p.textContent = t; return p; }));
   $("card-play").hidden = !canPlay; $("card-soon").hidden = canPlay;
   if (canPlay) $("card-play").href = g.play;
+  $("card-write").hidden = !canWrite(g); $("card-write").onclick = () => { card.close(); compose(g); };
   $("card-soon").textContent = g.play ? "Тоглохын тулд нэвтрээрэй" : g.soon;
   [...card.querySelectorAll(".tale > *:not(div), #card-lines p")].filter(el => !el.hidden).forEach((el, i) => el.style.setProperty("--i", i));
   card.showModal();
@@ -77,6 +81,7 @@ function enter(user) {
   $("hi").textContent = `Сайн уу, ${name.split(" ")[0]}`;
   $("face").hidden = !m.avatar_url; if (m.avatar_url) $("face").src = m.avatar_url;
   show("home");
+  loadReviews(db, user, games);
 }
 
 const hex = bytes => [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join("");
